@@ -7,7 +7,7 @@ A RuneLite plugin that helps clan administrators manage rank changes by highligh
 - **Fetches rank data from API or Google Sheets** - Automatically retrieves pending rank changes
 - **Highlights members in Member List** - Members needing rank changes are highlighted with their target rank shown
 - **Overlay panel** - Shows a list of all members who need rank changes
-- **Configurable filters** - Ignore specific ranks or players
+- **Configurable filters** - Ignore specific ranks, players or inactive members
 - **Customizable colors** - Set colors for each rank type
 - **Auto-refresh** - Periodically refreshes data from the source
 
@@ -38,7 +38,12 @@ A RuneLite plugin that helps clan administrators manage rank changes by highligh
 | Ignored Current Ranks | Comma-separated ranks to ignore |
 | Ignored Target Ranks | Comma-separated target ranks to ignore |
 | Ignored Players | Comma-separated player RSNs to ignore |
+| Max Days Inactive | Only check members seen within this many days (0 to check everyone) |
 | Reset Checked Data | Toggle ON to clear all checked data |
+
+#### Filtering out inactive members
+Set **Max Days Inactive** to e.g. `30`, then set the two columns in the in-game member list to **Rank** and **Last seen**.
+Players can turn off last seen tracking in their game settings. They show as "Not available" and are still checked.
 
 ### Rank Colors
 Customize colors for each rank type (Recruit, Corporal, Sergeant, etc.) and define custom colors for clan-specific ranks.
@@ -77,6 +82,16 @@ The rank names must match OSRS in-game rank names:
 ```bash
 ./gradlew build
 ```
+
+## Running in development
+
+Requires JDK 11. Starts RuneLite with the plugin loaded:
+
+```bash
+./gradlew run
+```
+
+On Windows, use `gradlew.bat run`.
 
 ## Installation
 

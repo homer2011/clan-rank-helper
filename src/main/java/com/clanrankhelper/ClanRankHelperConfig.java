@@ -4,6 +4,7 @@ import net.runelite.client.config.Config;
 import net.runelite.client.config.ConfigGroup;
 import net.runelite.client.config.ConfigItem;
 import net.runelite.client.config.ConfigSection;
+import net.runelite.client.config.Range;
 
 import java.awt.Color;
 
@@ -198,12 +199,25 @@ public interface ClanRankHelperConfig extends Config
         return "";
     }
 
+    @Range(min = 0)
+    @ConfigItem(
+        keyName = "maxInactiveDays",
+        name = "Max Days Inactive",
+        description = "Only check members seen within this many days (0 to check everyone).<br>Requires one of the member list columns to be set to 'Last seen'.<br>Members whose last seen date is not available are still checked.",
+        section = displaySection,
+        position = 7
+    )
+    default int maxInactiveDays()
+    {
+        return 0;
+    }
+
     @ConfigItem(
         keyName = "resetData",
         name = "Reset Checked Data",
         description = "Toggle ON to reset all checked/confirmed data",
         section = displaySection,
-        position = 7
+        position = 8
     )
     default boolean resetData()
     {

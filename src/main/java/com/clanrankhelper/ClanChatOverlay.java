@@ -1,6 +1,7 @@
 package com.clanrankhelper;
 
 import net.runelite.api.Client;
+import net.runelite.api.gameval.InterfaceID;
 import net.runelite.api.widgets.Widget;
 import net.runelite.client.ui.overlay.Overlay;
 import net.runelite.client.ui.overlay.OverlayLayer;
@@ -9,6 +10,8 @@ import net.runelite.client.ui.overlay.OverlayPriority;
 
 import javax.inject.Inject;
 import java.awt.*;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.*;
 import java.util.List;
 
@@ -94,6 +97,14 @@ public class ClanChatOverlay extends Overlay
             return null;
         }
 
+        // The last seen column must not be used for rank lookup: "Not available" looks like a rank
+        List<Widget> lastSeenWidgets = findLastSeenWidgets();
+        allRowTextWidgets.removeAll(lastSeenWidgets);
+
+        int maxInactiveDays = config.maxInactiveDays();
+        plugin.setLastSeenColumnMissing(maxInactiveDays > 0 && lastSeenWidgets.isEmpty());
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+
         Widget[] rowWidgetArray = allRowTextWidgets.toArray(new Widget[0]);
 
         for (Widget nameWidget : nameTextWidgets)
@@ -154,6 +165,12 @@ public class ClanChatOverlay extends Overlay
                 continue;
             }
 
+            if (LastSeen.isInactive(findLastSeen(lastSeenWidgets, nameBounds), today, maxInactiveDays))
+            {
+                plugin.markConfirmedOk(playerName);
+                continue;
+            }
+
             // New: rank detection without a whitelist
             String currentRank = findCurrentRankForPlayer(rowWidgetArray, nameWidget);
             if (currentRank == null || currentRank.isEmpty())
@@ -179,6 +196,66 @@ public class ClanChatOverlay extends Overlay
         }
 
         return null;
+    }
+
+    // -----------------------
+    // Last seen
+    // -----------------------
+
+    /**
+     * All cells of the "Last seen" column, or an empty list if neither column shows it.
+     */
+    private List<Widget> findLastSeenWidgets()
+    {
+        List<Widget> cells = new ArrayList<>();
+        if (isLastSeenHeader(client.getWidget(InterfaceID.ClansMembers.HEADER1)))
+        {
+            collectAllTextWidgets(client.getWidget(InterfaceID.ClansMembers.COLUMN1), cells, newSetIdentity());
+        }
+        if (isLastSeenHeader(client.getWidget(InterfaceID.ClansMembers.HEADER2)))
+        {
+            collectAllTextWidgets(client.getWidget(InterfaceID.ClansMembers.COLUMN2), cells, newSetIdentity());
+        }
+        return cells;
+    }
+
+    private boolean isLastSeenHeader(Widget header)
+    {
+        List<Widget> texts = new ArrayList<>();
+        collectAllTextWidgets(header, texts, newSetIdentity());
+        for (Widget w : texts)
+        {
+            if ("last seen".equalsIgnoreCase(extractCleanText(w.getText())))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The date on the same row as the name, or null if there is none.
+     */
+    private LocalDate findLastSeen(List<Widget> lastSeenWidgets, Rectangle nameBounds)
+    {
+        Widget best = null;
+        int bestDy = Integer.MAX_VALUE;
+        for (Widget w : lastSeenWidgets)
+        {
+            Rectangle b = w.getBounds();
+            if (b == null)
+            {
+                continue;
+            }
+
+            int dy = Math.abs(b.y - nameBounds.y);
+            if (dy <= ROW_Y_TOLERANCE && dy < bestDy)
+            {
+                bestDy = dy;
+                best = w;
+            }
+        }
+        return best == null ? null : LastSeen.parse(extractCleanText(best.getText()));
     }
 
     // -----------------------
