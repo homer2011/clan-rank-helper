@@ -32,6 +32,16 @@ java {
     }
 }
 
+tasks.register('run', JavaExec) {
+    description = 'Starts RuneLite with the plugin loaded'
+    group = 'application'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.clanrankhelper.ClanRankHelperPluginTest'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    jvmArgs '-ea'
+    args '--developer-mode', '--debug'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

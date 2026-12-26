@@ -119,6 +119,7 @@ public class ClanRankHelperOverlay extends OverlayPanel
                 .text("Rank Helper")
                 .color(Color.GREEN)
                 .build());
+            addLastSeenHint();
             
             if (checkedCount < totalFromApi)
             {
@@ -153,6 +154,7 @@ public class ClanRankHelperOverlay extends OverlayPanel
             .text("Ranks Needed")
             .color(Color.YELLOW)
             .build());
+        addLastSeenHint();
 
         // Display count
         panelComponent.getChildren().add(LineComponent.builder()
@@ -206,6 +208,19 @@ public class ClanRankHelperOverlay extends OverlayPanel
         }
 
         return super.render(graphics);
+    }
+
+    private void addLastSeenHint()
+    {
+        if (!plugin.isLastSeenColumnMissing())
+        {
+            return;
+        }
+
+        panelComponent.getChildren().add(LineComponent.builder()
+            .left("Set a column to 'Last seen' to filter inactive members")
+            .leftColor(Color.ORANGE)
+            .build());
     }
 
     private Color getRankColor(String rank)

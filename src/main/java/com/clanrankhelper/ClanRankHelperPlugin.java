@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.google.inject.Provides;
 import lombok.Getter;
+import lombok.Setter;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
 import net.runelite.client.config.ConfigManager;
@@ -67,6 +68,11 @@ public class ClanRankHelperPlugin extends Plugin
     @Getter
     private final Set<String> confirmedOk = ConcurrentHashMap.newKeySet();
 
+    // True if the inactive filter is on, but the member list doesn't show the "Last seen" column
+    @Getter
+    @Setter
+    private volatile boolean lastSeenColumnMissing;
+
     private ScheduledExecutorService executor;
     
     @Subscribe
@@ -82,6 +88,14 @@ public class ClanRankHelperPlugin extends Plugin
             log.debug("Resetting confirmed data");
             confirmedNeedsChange.clear();
             confirmedOk.clear();
+        }
+        
+        // Members have to be checked again with the new limit
+        if (event.getKey().equals("maxInactiveDays"))
+        {
+            confirmedNeedsChange.clear();
+            confirmedOk.clear();
+            lastSeenColumnMissing = false;
         }
         
         // Re-fetch when API URL changes
@@ -130,6 +144,7 @@ public class ClanRankHelperPlugin extends Plugin
         pendingRankChanges.clear();
         confirmedNeedsChange.clear();
         confirmedOk.clear();
+        lastSeenColumnMissing = false;
     }
 
     private void scheduleRefresh()
